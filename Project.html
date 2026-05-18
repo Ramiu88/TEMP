@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WasteMapper — Gestion de Projet</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0f0a;
+  --surface: #111611;
+  --card: #161e16;
+  --border: #1f2e1f;
+  --accent: #4ade80;
+  --accent2: #22d3ee;
+  --accent3: #f59e0b;
+  --accent4: #f87171;
+  --text: #e8f0e8;
+  --muted: #6b8f6b;
+  --al: rgba(74,222,128,0.12);
+  --a2l: rgba(34,211,238,0.12);
+  --a3l: rgba(245,158,11,0.12);
+  --a4l: rgba(248,113,113,0.12);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:15px;}
+
+/* NAV */
+#nav{position:sticky;top:0;z-index:9999;background:#080d08;border-bottom:2px solid var(--accent);display:flex;align-items:center;padding:0 16px;gap:2px;overflow-x:auto;white-space:nowrap;}
+.nav-logo{font-size:17px;font-weight:700;color:var(--accent);padding:13px 18px 13px 4px;border-right:1px solid var(--border);margin-right:6px;flex-shrink:0;letter-spacing:1px;font-family:'JetBrains Mono',monospace;}
+.nav-btn{background:transparent;border:none;color:var(--muted);font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;padding:13px 16px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all 0.2s;flex-shrink:0;}
+.nav-btn:hover{color:var(--text);background:var(--al);}
+.nav-btn.active{color:var(--accent);border-bottom-color:var(--accent);background:var(--al);}
+
+/* PAGES */
+.page{display:none!important;}
+.page.active{display:block!important;position:fixed;top:50px;left:0;right:0;bottom:0;overflow-y:auto;overflow-x:hidden;background:var(--bg);}
+#p-home.active{display:flex!important;flex-direction:column;align-items:center;justify-content:center;}
+
+/* PAGE HEADER */
+.ph{background:linear-gradient(135deg,#111911,#0a0f0a);border-bottom:1px solid var(--border);padding:20px 32px;display:flex;align-items:center;justify-content:space-between;}
+.ph-title{font-size:20px;font-weight:700;color:var(--text);}
+.ph-sub{font-size:13px;color:var(--muted);margin-top:3px;}
+.ph-badge{background:var(--al);border:1px solid var(--accent);color:var(--accent);font-size:12px;font-weight:600;padding:5px 14px;border-radius:20px;font-family:'JetBrains Mono',monospace;}
+
+/* INFO BAR */
+.infobar{display:flex;gap:0;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto;}
+.ib{padding:10px 24px;border-right:1px solid var(--border);font-size:12px;white-space:nowrap;}
+.ib-l{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;}
+.ib-v{color:var(--text);font-weight:600;margin-top:2px;}
+
+/* ===== HOME ===== */
+.home-wrap{text-align:center;padding:40px 20px;}
+.home-logo{font-family:'JetBrains Mono',monospace;font-size:64px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+.home-sub{font-size:18px;color:var(--muted);margin:12px 0 32px;}
+.home-stats{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:32px;}
+.hs{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 28px;min-width:110px;}
+.hs-v{font-family:'JetBrains Mono',monospace;font-size:36px;font-weight:700;color:var(--accent);}
+.hs-l{font-size:12px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:1px;}
+.home-desc{max-width:600px;margin:0 auto;color:var(--muted);line-height:1.7;font-size:15px;}
+.home-btn{display:inline-block;margin-top:24px;background:var(--accent);color:#0a0f0a;font-weight:700;padding:12px 32px;border-radius:8px;border:none;cursor:pointer;font-size:15px;font-family:'Space Grotesk',sans-serif;}
+
+/* ===== CHARTE ===== */
+.charte-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:24px 32px;}
+.c-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 22px;}
+.c-card.full{grid-column:1/-1;}
+.c-title{font-size:13px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.c-row{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:14px;}
+.c-row:last-child{border-bottom:none;}
+.c-key{color:var(--muted);}
+.c-val{color:var(--text);font-weight:600;text-align:right;max-width:60%;}
+.obj-list{list-style:none;display:flex;flex-direction:column;gap:8px;}
+.obj-item{display:flex;align-items:flex-start;gap:10px;font-size:14px;color:var(--text);}
+.obj-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:5px;}
+.member-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);}
+.member-row:last-child{border-bottom:none;}
+.m-avatar{width:36px;height:36px;border-radius:50%;background:var(--al);border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--accent);flex-shrink:0;}
+.m-name{font-weight:600;font-size:14px;}
+.m-role{font-size:12px;color:var(--muted);}
+.m-badge{margin-left:auto;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:700;}
+.mb-chef{background:var(--al);color:var(--accent);}
+.mb-dev{background:var(--a2l);color:var(--accent2);}
+.mb-test{background:var(--a3l);color:var(--accent3);}
+.mb-design{background:rgba(168,85,247,0.15);color:#c084fc;}
+
+/* ===== WBS ===== */
+.wbs-wrap{padding:24px 32px;overflow-x:auto;}
+.wbs-root{text-align:center;margin-bottom:0;}
+.wbs-root-box{display:inline-block;background:linear-gradient(135deg,#1a2e1a,#111911);border:2px solid var(--accent);border-radius:14px;padding:16px 40px;font-size:16px;font-weight:700;color:var(--accent);}
+.wbs-root-sub{font-size:12px;color:var(--muted);font-weight:400;margin-top:4px;}
+.wbs-connector-v{width:2px;height:24px;background:var(--border);margin:0 auto;}
+.wbs-connector-h{height:2px;background:var(--border);margin:0 60px;}
+.wbs-phases{display:flex;gap:0;min-width:900px;}
+.wbs-phase-col{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;}
+.wbs-phase-col::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:2px;height:20px;background:var(--border);}
+.wbs-phase-box{border-radius:10px;padding:10px 14px;text-align:center;font-size:13px;font-weight:700;width:90%;margin-bottom:0;}
+.wbs-phase-box .wbs-id{font-family:'JetBrains Mono',monospace;font-size:10px;opacity:0.7;margin-bottom:2px;}
+.wbs-phase-date{font-size:10px;font-weight:400;margin-top:3px;opacity:0.7;}
+.p1{background:#1a1a2e;border:1px solid #7c6fff;color:#a78bfa;}
+.p2{background:#1a2a1a;border:1px solid var(--accent);color:var(--accent);}
+.p3{background:#1a2a2a;border:1px solid var(--accent2);color:var(--accent2);}
+.p4{background:#2a2a1a;border:1px solid var(--accent3);color:var(--accent3);}
+.p5{background:#2a1a1a;border:1px solid var(--accent4);color:var(--accent4);}
+.wbs-tasks{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:16px;width:100%;padding:0 6px;}
+.wbs-conn2{width:2px;height:12px;background:var(--border);margin:0 auto;}
+.wbs-task{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:11px;color:var(--text);width:100%;position:relative;}
+.wbs-task .wbs-id{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);display:block;margin-bottom:2px;}
+.wbs-task .wbs-resp{font-size:9px;color:var(--muted);display:block;margin-top:3px;}
+.wbs-milestone{font-size:9px;color:var(--accent3);font-weight:700;margin-top:2px;display:block;}
+
+/* ===== GANTT ===== */
+.gantt-wrap{padding:16px 32px;overflow-x:auto;}
+.gantt-table{border-collapse:collapse;width:100%;min-width:900px;font-size:12px;}
+.gantt-table th{background:var(--card);color:var(--muted);font-weight:600;padding:10px 8px;text-align:center;border:1px solid var(--border);font-size:11px;text-transform:uppercase;letter-spacing:0.5px;}
+.gantt-table td{border:1px solid var(--border);padding:8px 10px;vertical-align:middle;}
+.gt-task{font-weight:600;color:var(--text);min-width:180px;}
+.gt-phase{font-size:10px;color:var(--muted);}
+.gt-bar{border-radius:4px;height:20px;position:relative;}
+.gt-cell{padding:4px 3px!important;}
+.bar-m1{background:linear-gradient(90deg,#7c6fff,#8b5cf6);}
+.bar-m2{background:linear-gradient(90deg,var(--accent),#16a34a);}
+.bar-m3{background:linear-gradient(90deg,var(--accent2),#0891b2);}
+.bar-m4{background:linear-gradient(90deg,var(--accent3),#d97706);}
+.bar-m5{background:linear-gradient(90deg,var(--accent4),#dc2626);}
+.jalon-cell{text-align:center;font-size:14px;}
+.phase-header td{background:var(--surface)!important;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;}
+
+/* ===== RACI ===== */
+.raci-wrap{padding:20px 32px;overflow-x:auto;}
+.raci-table{border-collapse:collapse;width:100%;min-width:700px;font-size:13px;}
+.raci-table th{background:var(--card);color:var(--accent);font-weight:700;padding:12px 14px;text-align:center;border:1px solid var(--border);font-size:12px;}
+.raci-table th.col-act{text-align:left;min-width:220px;}
+.raci-table td{border:1px solid var(--border);padding:10px 14px;text-align:center;vertical-align:middle;}
+.raci-table tr:nth-child(even) td{background:rgba(255,255,255,0.015);}
+.raci-section td{background:var(--surface)!important;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;text-align:left!important;}
+.td-act{text-align:left!important;font-weight:600;font-size:13px;}
+.pill{display:inline-block;width:26px;height:26px;border-radius:50%;font-weight:800;font-size:12px;line-height:26px;text-align:center;}
+.pill-R{background:rgba(74,222,128,0.2);color:var(--accent);border:1px solid var(--accent);}
+.pill-A{background:rgba(248,113,113,0.2);color:var(--accent4);border:1px solid var(--accent4);}
+.pill-C{background:rgba(34,211,238,0.2);color:var(--accent2);border:1px solid var(--accent2);}
+.pill-I{background:rgba(245,158,11,0.15);color:var(--accent3);border:1px solid var(--accent3);}
+.raci-legend{display:flex;gap:20px;padding:12px 32px;background:var(--surface);border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.rl-item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);}
+
+/* ===== BUDGET ===== */
+.budget-wrap{padding:24px 32px;}
+.budget-hero{display:grid;grid-template-columns:auto 1px 1fr;gap:0;background:linear-gradient(135deg,rgba(74,222,128,0.06),rgba(34,211,238,0.04));border:1px solid var(--border);border-radius:14px;padding:28px 36px;margin-bottom:24px;align-items:center;}
+.bh-total{text-align:center;}
+.bh-lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;}
+.bh-val{font-family:'JetBrains Mono',monospace;font-size:56px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+.bh-method{font-size:12px;color:var(--muted);margin-top:6px;font-style:italic;}
+.bh-div{width:1px;height:80px;background:var(--border);margin:0 36px;}
+.bh-stats{display:grid;grid-template-columns:repeat(3,1fr);}
+.bh-stat{text-align:center;padding:12px;}
+.bh-sv{font-family:'JetBrains Mono',monospace;font-size:32px;font-weight:700;color:var(--accent2);}
+.bh-sl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-top:4px;}
+.budget-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.b-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 22px;}
+.b-card-title{font-size:13px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.b-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.04);}
+.b-row:last-child{border-bottom:none;}
+.b-name{font-size:14px;font-weight:600;}
+.b-role{font-size:11px;color:var(--muted);}
+.b-cost{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;color:var(--accent2);}
+.b-h{font-size:11px;color:var(--muted);text-align:right;}
+.b-insight{background:linear-gradient(135deg,rgba(74,222,128,0.06),rgba(34,211,238,0.04));border:1px solid rgba(74,222,128,0.2);border-radius:12px;padding:16px 20px;margin-top:20px;display:flex;align-items:center;gap:14px;font-size:14px;color:var(--text);line-height:1.6;}
+
+/* ===== RISQUES ===== */
+.risks-wrap{padding:24px 32px;}
+.risks-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+.risk-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;position:relative;overflow:hidden;}
+.risk-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:12px 12px 0 0;}
+.rc-warn::before{background:linear-gradient(90deg,var(--accent3),#d97706);}
+.rc-crit::before{background:linear-gradient(90deg,var(--accent4),#dc2626);}
+.rk-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.rk-id{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--accent);background:var(--al);padding:3px 10px;border-radius:5px;}
+.rk-title{font-size:15px;font-weight:700;color:var(--text);}
+.rk-tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+.rk-tag{display:inline-block;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700;}
+.rk-cat{background:var(--al);color:var(--accent);}
+.rk-warn{background:var(--a3l);color:var(--accent3);}
+.rk-crit{background:var(--a4l);color:var(--accent4);}
+.rk-mit{font-size:13px;color:var(--muted);line-height:1.6;}
+.rk-mit strong{color:var(--accent2);}
+.rk-resp{font-size:12px;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.rk-resp span{color:var(--text);font-weight:700;}
+.matrix-wrap{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 22px;}
+.matrix-title{font-size:13px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+.matrix-title::after{content:'';flex:1;height:1px;background:var(--border);}
+.matrix-s{border-collapse:collapse;width:100%;font-size:13px;}
+.matrix-s th,.matrix-s td{border:1px solid var(--border);padding:12px 16px;text-align:center;}
+.matrix-s th{background:var(--surface);color:var(--accent);font-weight:700;font-size:12px;text-transform:uppercase;}
+.matrix-s td.prob-label{background:var(--surface);color:var(--text);font-weight:700;text-align:right;}
+.cell-warn{background:rgba(245,158,11,0.08);}
+.cell-crit{background:rgba(248,113,113,0.08);}
+.crisk{display:inline-block;background:rgba(248,113,113,0.12);border:1px solid var(--accent4);color:var(--accent4);border-radius:5px;padding:3px 10px;font-size:12px;font-weight:700;margin:2px;}
+.wrisk{display:inline-block;background:var(--a3l);border:1px solid var(--accent3);color:var(--accent3);border-radius:5px;padding:3px 10px;font-size:12px;font-weight:700;margin:2px;}
+
+/* ===== COMMUNICATION ===== */
+.comm-wrap{padding:24px 32px;}
+.comm-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.comm-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;position:relative;overflow:hidden;}
+.comm-card.full{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.comm-card.full > .comm-inner{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.comm-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:12px 12px 0 0;}
+.cc1::before{background:linear-gradient(90deg,#7c6fff,#8b5cf6);}
+.cc2::before{background:linear-gradient(90deg,var(--accent),#16a34a);}
+.cc3::before{background:linear-gradient(90deg,var(--accent2),#0891b2);}
+.cc4::before{background:linear-gradient(90deg,var(--accent3),#d97706);}
+.cc5::before,.cc6::before{background:linear-gradient(90deg,var(--accent4),#dc2626);}
+.cc-icon{font-size:26px;margin-bottom:8px;}
+.cc-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px;}
+.cc-freq{display:inline-block;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700;margin-bottom:10px;}
+.freq-hebdo{background:rgba(124,111,255,0.15);color:#a78bfa;}
+.freq-jalon{background:var(--al);color:var(--accent);}
+.freq-bi{background:var(--a2l);color:var(--accent2);}
+.freq-cont{background:var(--a3l);color:var(--accent3);}
+.freq-ponct{background:var(--a4l);color:var(--accent4);}
+.cc-obj{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:10px;}
+.cc-tools{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;}
+.cc-tool{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:2px 9px;font-size:11px;color:var(--accent2);font-weight:600;}
+.cc-resp{font-size:12px;color:var(--muted);border-top:1px solid var(--border);padding-top:8px;}
+.cc-resp strong{color:var(--text);}
+
+/* ===== QUALITE ===== */
+.qual-wrap{padding:24px 32px;}
+.qual-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 22px;}
+.q-card.full{grid-column:1/-1;}
+.q-title{font-size:13px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.q-title::after{content:'';flex:1;height:1px;background:var(--border);}
+.score-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.score-item{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 14px;display:flex;align-items:center;gap:12px;}
+.score-bar-wrap{flex:1;}
+.score-label{font-size:12px;color:var(--muted);margin-bottom:5px;}
+.score-bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden;}
+.score-fill{height:100%;border-radius:4px;}
+.sf-green{background:linear-gradient(90deg,var(--accent),#16a34a);}
+.sf-blue{background:linear-gradient(90deg,var(--accent2),#0891b2);}
+.sf-yellow{background:linear-gradient(90deg,var(--accent3),#d97706);}
+.score-val{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;color:var(--accent);}
+.kpi-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:13px;}
+.kpi-row:last-child{border-bottom:none;}
+.kpi-name{color:var(--text);}
+.kpi-target{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--accent2);}
+.process-list{display:flex;flex-direction:column;gap:10px;}
+.process-item{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--text);}
+.proc-num{width:22px;height:22px;border-radius:50%;background:var(--al);border:1px solid var(--accent);color:var(--accent);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+
+/* ===== AGILE VS CLASSIQUE ===== */
+.agile-wrap{padding:24px 32px;}
+.agile-hero{background:linear-gradient(135deg,rgba(74,222,128,0.06),rgba(34,211,238,0.04));border:1px solid var(--border);border-radius:14px;padding:20px 28px;margin-bottom:24px;text-align:center;}
+.agile-hero h2{font-size:18px;font-weight:700;color:var(--text);margin-bottom:8px;}
+.agile-hero p{font-size:14px;color:var(--muted);line-height:1.6;}
+.compare-table{border-collapse:collapse;width:100%;font-size:13px;margin-bottom:24px;}
+.compare-table th{padding:12px 16px;text-align:left;border:1px solid var(--border);font-size:13px;font-weight:700;}
+.th-crit{background:var(--surface);color:var(--muted);}
+.th-class{background:rgba(124,111,255,0.1);color:#a78bfa;}
+.th-agile{background:var(--al);color:var(--accent);}
+.compare-table td{border:1px solid var(--border);padding:12px 16px;vertical-align:top;line-height:1.5;}
+.compare-table tr:nth-child(even) td{background:rgba(255,255,255,0.015);}
+.td-crit{font-weight:600;color:var(--text);}
+.td-class{color:#c084fc;}
+.td-agile{color:var(--accent);}
+.verdict-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.verdict-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 22px;}
+.verdict-card.chosen{border-color:var(--accent);background:rgba(74,222,128,0.04);}
+.v-title{font-size:15px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.v-pros,.v-cons{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;}
+.v-item{font-size:13px;color:var(--muted);display:flex;align-items:flex-start;gap:8px;}
+.v-plus{color:var(--accent);}
+.v-minus{color:var(--accent4);}
+.chosen-badge{display:inline-block;background:var(--al);border:1px solid var(--accent);color:var(--accent);font-size:11px;font-weight:700;padding:3px 12px;border-radius:20px;margin-top:10px;}
+
+footer{text-align:center;padding:14px;color:var(--muted);font-size:12px;border-top:1px solid var(--border);}
+</style>
+</head>
+<body>
+
+<div id="nav">
+  <div class="nav-logo">♻️ WasteMapper</div>
+  <button class="nav-btn active" onclick="show('home')">Accueil</button>
+  <button class="nav-btn" onclick="show('charte')">Charte</button>
+  <button class="nav-btn" onclick="show('wbs')">WBS</button>
+  <button class="nav-btn" onclick="show('gantt')">Gantt</button>
+  <button class="nav-btn" onclick="show('raci')">RACI</button>
+  <button class="nav-btn" onclick="show('budget')">Budget</button>
+  <button class="nav-btn" onclick="show('risques')">Risques</button>
+  <button class="nav-btn" onclick="show('comm')">Communication</button>
+  <button class="nav-btn" onclick="show('qualite')">Qualité</button>
+  <button class="nav-btn" onclick="show('agile')">Classique vs Agile</button>
+</div>
+
+<!-- ===== HOME ===== -->
+<div id="p-home" class="page active">
+  <div class="home-wrap">
+    <div class="home-logo">♻️ WasteMapper</div>
+    <div class="home-sub">WMP-2026 · Plateforme de signalement de déchets sauvages</div>
+    <div class="home-stats">
+      <div class="hs"><div class="hs-v">6</div><div class="hs-l">Membres</div></div>
+      <div class="hs"><div class="hs-v">16</div><div class="hs-l">Semaines</div></div>
+      <div class="hs"><div class="hs-v">27</div><div class="hs-l">Tâches</div></div>
+      <div class="hs"><div class="hs-v">6</div><div class="hs-l">Jalons</div></div>
+      <div class="hs"><div class="hs-v">8</div><div class="hs-l">Livrables</div></div>
+    </div>
+    <div class="home-desc">
+      WasteMapper est une plateforme web citoyenne permettant de signaler et cartographier les dépôts sauvages et zones de pollution. Les utilisateurs soumettent des rapports géolocalisés avec photos, visualisent les signalements sur une carte interactive, et suivent l'état de traitement par les autorités.
+    </div>
+    <button class="home-btn" onclick="show('charte')">Voir le dossier de projet →</button>
+  </div>
+</div>
+
+<!-- ===== CHARTE ===== -->
+<div id="p-charte" class="page">
+  <div class="ph">
+    <div><div class="ph-title">📋 Charte de Projet</div><div class="ph-sub">WasteMapper · WMP-2026 · Document de référence</div></div>
+    <div class="ph-badge">Version 1.0 — Mars 2026</div>
+  </div>
+  <div class="infobar">
+    <div class="ib"><div class="ib-l">Référence</div><div class="ib-v">WMP-2026</div></div>
+    <div class="ib"><div class="ib-l">Chef de projet</div><div class="ib-v">Esam Hafz Ismail</div></div>
+    <div class="ib"><div class="ib-l">Durée</div><div class="ib-v">Mars → Juin 2026</div></div>
+    <div class="ib"><div class="ib-l">Budget</div><div class="ib-v">0 € (outils gratuits)</div></div>
+    <div class="ib"><div class="ib-l">Encadrant</div><div class="ib-v">Dr. Mariem BOURI</div></div>
+  </div>
+  <div class="charte-grid">
+    <div class="c-card">
+      <div class="c-title">📌 Informations générales</div>
+      <div class="c-row"><span class="c-key">Nom du projet</span><span class="c-val">WasteMapper</span></div>
+      <div class="c-row"><span class="c-key">Code</span><span class="c-val">WMP-2026</span></div>
+      <div class="c-row"><span class="c-key">Établissement</span><span class="c-val">EMSI</span></div>
+      <div class="c-row"><span class="c-key">Matière</span><span class="c-val">Gestion de projets</span></div>
+      <div class="c-row"><span class="c-key">Année universitaire</span><span class="c-val">2025–2026</span></div>
+      <div class="c-row"><span class="c-key">Date de début</span><span class="c-val">1 mars 2026</span></div>
+      <div class="c-row"><span class="c-key">Date de fin</span><span class="c-val">30 juin 2026</span></div>
+    </div>
+    <div class="c-card">
+      <div class="c-title">🎯 Objectifs du projet</div>
+      <ul class="obj-list">
+        <li class="obj-item"><div class="obj-dot"></div>Créer une carte interactive pour signaler des déchets sauvages et zones polluées</li>
+        <li class="obj-item"><div class="obj-dot"></div>Permettre aux citoyens de soumettre des rapports géolocalisés avec photos</li>
+        <li class="obj-item"><div class="obj-dot"></div>Mettre en place un tableau de bord de suivi et de statistiques</li>
+        <li class="obj-item"><div class="obj-dot"></div>Déployer la plateforme en ligne avec authentification utilisateur</li>
+        <li class="obj-item"><div class="obj-dot"></div>Atteindre un taux de satisfaction béta ≥ 75%</li>
+      </ul>
+    </div>
+    <div class="c-card full">
+      <div class="c-title">👥 Équipe projet</div>
+      <div class="member-row">
+        <div class="m-avatar">EH</div>
+        <div><div class="m-name">Esam Hafz Ismail</div><div class="m-role">Chef de projet · Frontend</div></div>
+        <span class="m-badge mb-chef">Chef de projet</span>
+      </div>
+      <div class="member-row">
+        <div class="m-avatar">AA</div>
+        <div><div class="m-name">Adam Ameziane</div><div class="m-role">Développeur Backend</div></div>
+        <span class="m-badge mb-dev">Backend</span>
+      </div>
+      <div class="member-row">
+        <div class="m-avatar">MN</div>
+        <div><div class="m-name">Mohamed Yassine Nasser</div><div class="m-role">Développeur Frontend</div></div>
+        <span class="m-badge mb-dev">Frontend</span>
+      </div>
+      <div class="member-row">
+        <div class="m-avatar">BA</div>
+        <div><div class="m-name">Bahae</div><div class="m-role">Designer UI/UX · Figma</div></div>
+        <span class="m-badge mb-design">Designer</span>
+      </div>
+      <div class="member-row">
+        <div class="m-avatar">KE</div>
+        <div><div class="m-name">Kareem El Wahabi</div><div class="m-role">Tests & Qualité</div></div>
+        <span class="m-badge mb-test">Tests/QA</span>
+      </div>
+      <div class="member-row">
+        <div class="m-avatar">MA</div>
+        <div><div class="m-name">Marwane Amal</div><div class="m-role">Documentation · Communication</div></div>
+        <span class="m-badge mb-test">Docs</span>
+      </div>
+    </div>
+    <div class="c-card">
+      <div class="c-title">🛠️ Technologies utilisées</div>
+      <div class="c-row"><span class="c-key">Carte interactive</span><span class="c-val">Leaflet.js</span></div>
+      <div class="c-row"><span class="c-key">Base de données</span><span class="c-val">Firebase Firestore</span></div>
+      <div class="c-row"><span class="c-key">Authentification</span><span class="c-val">Firebase Auth</span></div>
+      <div class="c-row"><span class="c-key">Stockage photos</span><span class="c-val">Firebase Storage</span></div>
+      <div class="c-row"><span class="c-key">Frontend</span><span class="c-val">HTML · CSS · JavaScript</span></div>
+      <div class="c-row"><span class="c-key">Design</span><span class="c-val">Figma</span></div>
+      <div class="c-row"><span class="c-key">Déploiement</span><span class="c-val">Vercel</span></div>
+      <div class="c-row"><span class="c-key">Versioning</span><span class="c-val">GitHub</span></div>
+    </div>
+    <div class="c-card">
+      <div class="c-title">📦 Livrables attendus</div>
+      <div class="c-row"><span class="c-key">1.</span><span class="c-val">Charte de projet</span></div>
+      <div class="c-row"><span class="c-key">2.</span><span class="c-val">WBS détaillé</span></div>
+      <div class="c-row"><span class="c-key">3.</span><span class="c-val">Diagramme de Gantt</span></div>
+      <div class="c-row"><span class="c-key">4.</span><span class="c-val">Matrice RACI</span></div>
+      <div class="c-row"><span class="c-key">5.</span><span class="c-val">Estimation des coûts</span></div>
+      <div class="c-row"><span class="c-key">6.</span><span class="c-key">Plan gestion des risques</span></div>
+      <div class="c-row"><span class="c-key">7.</span><span class="c-val">Plan de communication</span></div>
+      <div class="c-row"><span class="c-key">8.</span><span class="c-val">Rapport & Soutenance</span></div>
+    </div>
+  </div>
+  <footer>WasteMapper · WMP-2026 · EMSI · 2025–2026 · Encadrant : Dr. Mariem BOURI</footer>
+</div>
+
+<!-- ===== WBS ===== -->
+<div id="p-wbs" class="page">
+  <div class="ph">
+    <div><div class="ph-title">📊 WBS — Work Breakdown Structure</div><div class="ph-sub">WasteMapper WMP-2026 | 27 tâches · 6 jalons</div></div>
+    <div class="ph-badge">Mars → Juin 2026</div>
+  </div>
+  <div class="infobar">
+    <div class="ib"><div class="ib-l">Chef de projet</div><div class="ib-v">Esam Hafz Ismail</div></div>
+    <div class="ib"><div class="ib-l">Équipe</div><div class="ib-v">6 membres</div></div>
+    <div class="ib"><div class="ib-l">Phases</div><div class="ib-v">5 phases</div></div>
+    <div class="ib"><div class="ib-l">Livraison</div><div class="ib-v">30 juin 2026</div></div>
+  </div>
+  <div class="wbs-wrap">
+    <div class="wbs-root"><div class="wbs-root-box">♻️ PROJET WASTEMAPPER — WMP-2026<div class="wbs-root-sub">Plateforme web citoyenne · Signalement déchets sauvages · Carte interactive</div></div></div>
+    <div class="wbs-connector-v"></div>
+    <div class="wbs-connector-h"></div>
+    <div class="wbs-phases">
+      <div class="wbs-phase-col">
+        <div class="wbs-phase-box p1"><div class="wbs-id">1.1</div>M1 — Initialisation<div class="wbs-phase-date">S1–S2 Mars 2026</div></div>
+        <div class="wbs-conn2"></div>
+        <div class="wbs-tasks">
+          <div class="wbs-task"><span class="wbs-id">1.1.1</span>Définir les objectifs<span class="wbs-resp">👤 Esam Hafz</span></div>
+          <div class="wbs-task"><span class="wbs-id">1.1.2</span>Rédiger la charte<span class="wbs-resp">👤 Marwane Amal</span></div>
+          <div class="wbs-task"><span class="wbs-id">1.1.3</span>Identifier les parties prenantes<span class="wbs-resp">👤 Esam Hafz</span></div>
+          <div class="wbs-task"><span class="wbs-id">1.1.4</span>Valider la charte<span class="wbs-resp">👤 Esam Hafz</span><span class="wbs-milestone">🏁 Jalon M1</span></div>
+        </div>
+      </div>
+      <div class="wbs-phase-col">
+        <div class="wbs-phase-box p2"><div class="wbs-id">1.2</div>M2 — Planification<div class="wbs-phase-date">S3–S4 Mars 2026</div></div>
+        <div class="wbs-conn2"></div>
+        <div class="wbs-tasks">
+          <div class="wbs-task"><span class="wbs-id">1.2.1</span>Élaborer le WBS<span class="wbs-resp">👤 Esam Hafz</span></div>
+          <div class="wbs-task"><span class="wbs-id">1.2.2</span>Estimer ressources & coûts<span class="wbs-resp">👤 Marwane Amal</span></div>
+          <div class="wbs-task"><span class="wbs-id">1.2.3</span>Créer le Gantt<span class="wbs-resp">👤 Esam Hafz</span></div>
+          <div class="wbs-task"><span class="wbs-id">1.2.4</span>Maquettes Figma<span class="wbs-resp">👤 Bahae</span><span class="wbs-milestone">🏁 Jalon M2</span></div>
+        </div>
+      </div>
+      <div class="wbs-phase-col">
+        <div class="wbs-phase-box p3"><div class="wbs-id">1.3</div>M3 — Réalisation<div class="wbs-phase-date">Avr – début Mai 2026</div></div>
+        <div class="wbs-conn2"></div>
+        <div class="wbs-tasks">
+          <div class="wbs-task"><span class="wbs-id">1.3.1</span>Frontend HTML/CSS/JS<span class="wbs-resp">👤 Esam, Mohamed Y.</span></div>
+          <div class="wbs-task"><span class="wbs-id">1.3.2</span>Carte Leaflet.js<span class="wbs-resp">👤 Adam Ameziane</span></div>
+          <div class="wbs-task"><span class="wbs-id">1.3.3</span>Backend Firebase<span class="wbs-resp">👤 Adam Ameziane</span></div>
+          <div class="wbs-task"><span class="wbs-id">1.3.4</span>Auth utilisateur<span class="wbs-resp">👤 Adam Ameziane</span></div>
+          <div class="wbs-task"><span class="wbs-id">1.3.5</span>Formulaire signalement<span class="wbs-resp">👤 Mohamed Y., Bahae</span></div>
+          <div class="wbs-task"><span class="wbs-id">1.3.6</span>Dashboard admin<span class="wbs-resp">👤 Esam, Adam</span><span class="wbs-milestone">🏁 Jalon M3</span></div>
+        </div>
+      </div>
+      <div class="wbs-phase-col">
+        <div class="wbs-phase-box p4"><div class="wbs-id">1.4</div>M4 — Tests Béta<div class="wbs-phase-date">Mi-Mai 2026</div></div>
+        <div class="wbs-conn2"></div>
+        <div class="wbs-tasks">
+          <div class="wbs-task"><span class="wbs-id">1.4.1</span>Intégration Front+Back<span class="wbs-resp">👤 Équipe</span></div>
+          <div class="wbs-task"><span class="wbs-id">1.4.2</span>Tests fonctionnels<span class="wbs-resp">👤 Kareem El Wahabi</span></div>
+          <div class="wbs-task"><span class="wbs-id">1.4.3</span>Tests performance & sécu<span class="wbs-resp">👤 Adam Ameziane</span></div>
+          <div class="wbs-task"><span class="wbs-id">1.4.4</span>Corrections bugs<span class="wbs-resp">👤 Équipe</span></div>
+          <div class="wbs-task"><span class="wbs-id">1.4.5</span>Enquête béta ≥75%<span class="wbs-resp">👤 Kareem El Wahabi</span><span class="wbs-milestone">🏁 Jalon M4</span></div>
+        </div>
+      </div>
+      <div class="wbs-phase-col">
+        <div class="wbs-phase-box p5"><div class="wbs-id">1.5</div>M5–M6 — Clôture<div class="wbs-phase-date">Juin 2026</div></div>
+        <div class="wbs-conn2"></div>
+        <div class="wbs-tasks">
+          <div class="wbs-task"><span class="wbs-id">1.5.1</span>Documentation finale<span class="wbs-resp">👤 Marwane Amal</span></div>
+          <div class="wbs-task"><span class="wbs-id">1.5.2</span>Déploiement Vercel<span class="wbs-resp">👤 Adam Ameziane</span></div>
+          <div class="wbs-task"><span class="wbs-id">1.5.3</span>Tests déploiement<span class="wbs-resp">👤 Kareem El Wahabi</span><span class="wbs-milestone">🏁 Jalon M5</span></div>
+          <div class="wbs-task"><span class="wbs-id">1.5.4</span>Rapport final<span class="wbs-resp">👤 Marwane, Esam</span></div>
+          <div class="wbs-task"><span class="wbs-id">1.5.5</span>Soutenance orale<span class="wbs-resp">👤 Équipe complète</span><span class="wbs-milestone">🏁 Jalon M6</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>WasteMapper · WMP-2026 · 27 tâches · 6 jalons · Outils : Leaflet.js · Firebase · Vercel · Figma · GitHub</footer>
+</div>
+
+<!-- ===== GANTT ===== -->
+<div id="p-gantt" class="page">
+  <div class="ph">
+    <div><div class="ph-title">📅 Diagramme de Gantt</div><div class="ph-sub">WasteMapper WMP-2026 | Mars → Juin 2026 · 16 semaines</div></div>
+    <div class="ph-badge">16 semaines · 6 jalons</div>
+  </div>
+  <div class="gantt-wrap">
+    <table class="gantt-table">
+      <thead>
+        <tr>
+          <th style="text-align:left;min-width:200px;">Tâche</th>
+          <th>S1</th><th>S2</th><th>S3</th><th>S4</th>
+          <th>S5</th><th>S6</th><th>S7</th><th>S8</th><th>S9</th><th>S10</th>
+          <th>S11</th><th>S12</th><th>S13</th><th>S14</th><th>S15</th><th>S16</th>
+          <th>Resp.</th>
+        </tr>
+        <tr>
+          <td colspan="18" style="background:var(--surface);color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:4px 10px;border:1px solid var(--border);">
+            ← Mars 2026 (S1–S4) → | ← Avril 2026 (S5–S8) → | ← Mai 2026 (S9–S12) → | ← Juin 2026 (S13–S16) →
+          </td>
+        </tr>
+      </thead>
+      <tbody id="gantt-body"></tbody>
+    </table>
+  </div>
+  <footer>WasteMapper · WMP-2026 · 16 semaines · Mars → Juin 2026</footer>
+</div>
+
+<!-- ===== RACI ===== -->
+<div id="p-raci" class="page">
+  <div class="ph">
+    <div><div class="ph-title">👥 Matrice RACI</div><div class="ph-sub">WasteMapper WMP-2026 | Responsabilités par activité</div></div>
+    <div class="ph-badge">6 membres · 18 activités</div>
+  </div>
+  <div class="raci-legend">
+    <div class="rl-item"><span class="pill pill-R">R</span> Responsible — Réalise</div>
+    <div class="rl-item"><span class="pill pill-A">A</span> Accountable — Valide</div>
+    <div class="rl-item"><span class="pill pill-C">C</span> Consulted — Contribue</div>
+    <div class="rl-item"><span class="pill pill-I">I</span> Informed — Informé</div>
+  </div>
+  <div class="raci-wrap">
+    <table class="raci-table">
+      <thead>
+        <tr>
+          <th class="col-act">Activité / Livrable</th>
+          <th>Esam Hafz<br><small style="color:var(--muted);font-weight:400">Chef projet</small></th>
+          <th>Adam Amez.<br><small style="color:var(--muted);font-weight:400">Backend</small></th>
+          <th>Mohamed Y.<br><small style="color:var(--muted);font-weight:400">Frontend</small></th>
+          <th>Bahae<br><small style="color:var(--muted);font-weight:400">Designer</small></th>
+          <th>Kareem EW<br><small style="color:var(--muted);font-weight:400">Tests/QA</small></th>
+          <th>Marwane A.<br><small style="color:var(--muted);font-weight:400">Docs</small></th>
+        </tr>
+      </thead>
+      <tbody id="raci-body"></tbody>
+    </table>
+  </div>
+  <footer>WasteMapper · WMP-2026 · Mars → Juin 2026</footer>
+</div>
+
+<!-- ===== BUDGET ===== -->
+<div id="p-budget" class="page">
+  <div class="ph">
+    <div><div class="ph-title">💰 Estimation des Coûts</div><div class="ph-sub">WasteMapper WMP-2026 | Méthode par analogie — Budget académique</div></div>
+    <div class="ph-badge">Budget : 0 € direct</div>
+  </div>
+  <div class="budget-wrap">
+    <div class="budget-hero">
+      <div class="bh-total">
+        <div class="bh-lbl">Coût direct total</div>
+        <div class="bh-val">0 €</div>
+        <div class="bh-method">Méthode par analogie — projet académique · outils freemium</div>
+      </div>
+      <div class="bh-div"></div>
+      <div class="bh-stats">
+        <div class="bh-stat"><div class="bh-sv">576h</div><div class="bh-sl">Heures travail</div></div>
+        <div class="bh-stat"><div class="bh-sv">~17 280€</div><div class="bh-sl">Valeur marché</div></div>
+        <div class="bh-stat"><div class="bh-sv">6</div><div class="bh-sl">Membres</div></div>
+      </div>
+    </div>
+    <div class="budget-grid">
+      <div class="b-card">
+        <div class="b-card-title">👥 Coût par membre (valeur estimée)</div>
+        <div class="b-row"><div><div class="b-name">Esam Hafz Ismail</div><div class="b-role">Chef projet · Frontend</div></div><div style="text-align:right"><div class="b-cost">~3 200€</div><div class="b-h">128h × 25€/h</div></div></div>
+        <div class="b-row"><div><div class="b-name">Adam Ameziane</div><div class="b-role">Backend · Firebase</div></div><div style="text-align:right"><div class="b-cost">~3 000€</div><div class="b-h">120h × 25€/h</div></div></div>
+        <div class="b-row"><div><div class="b-name">Mohamed Yassine Nasser</div><div class="b-role">Frontend · JS</div></div><div style="text-align:right"><div class="b-cost">~2 400€</div><div class="b-h">96h × 25€/h</div></div></div>
+        <div class="b-row"><div><div class="b-name">Bahae</div><div class="b-role">Designer UI/UX</div></div><div style="text-align:right"><div class="b-cost">~2 200€</div><div class="b-h">88h × 25€/h</div></div></div>
+        <div class="b-row"><div><div class="b-name">Kareem El Wahabi</div><div class="b-role">Tests & QA</div></div><div style="text-align:right"><div class="b-cost">~2 080€</div><div class="b-h">80h × 26€/h</div></div></div>
+        <div class="b-row"><div><div class="b-name">Marwane Amal</div><div class="b-role">Documentation</div></div><div style="text-align:right"><div class="b-cost">~2 400€</div><div class="b-h">96h × 25€/h</div></div></div>
+      </div>
+      <div class="b-card">
+        <div class="b-card-title">🛠️ Coût des outils (réel)</div>
+        <div class="b-row"><span class="b-name">Firebase (Spark plan)</span><span class="b-cost">0 €</span></div>
+        <div class="b-row"><span class="b-name">Vercel (Hobby plan)</span><span class="b-cost">0 €</span></div>
+        <div class="b-row"><span class="b-name">GitHub</span><span class="b-cost">0 €</span></div>
+        <div class="b-row"><span class="b-name">Figma (plan gratuit)</span><span class="b-cost">0 €</span></div>
+        <div class="b-row"><span class="b-name">Leaflet.js (open-source)</span><span class="b-cost">0 €</span></div>
+        <div class="b-row"><span class="b-name">VS Code</span><span class="b-cost">0 €</span></div>
+        <div class="b-row" style="margin-top:8px"><span class="b-name" style="color:var(--accent);font-weight:700">TOTAL OUTILS</span><span class="b-cost" style="font-size:18px;color:var(--accent)">0 €</span></div>
+      </div>
+    </div>
+    <div class="b-insight">
+      <span style="font-size:26px">💡</span>
+      <span>Le projet WasteMapper est réalisé avec <strong style="color:var(--accent3)">budget direct nul</strong> grâce à l'utilisation exclusive d'outils freemium et open-source. La valeur marchande estimée du travail produit est de <em style="color:var(--accent2)">~17 280 €</em> sur 576h cumulées, ce qui justifie la valeur académique et professionnelle du projet.</span>
+    </div>
+  </div>
+  <footer>WasteMapper · WMP-2026 · Méthode par analogie · Outils : Firebase · Vercel · GitHub · Figma · Leaflet.js</footer>
+</div>
+
+<!-- ===== RISQUES ===== -->
+<div id="p-risques" class="page">
+  <div class="ph">
+    <div><div class="ph-title">⚠️ Plan de Gestion des Risques</div><div class="ph-sub">WasteMapper WMP-2026 | Identification · Analyse · Mitigation</div></div>
+    <div class="ph-badge">5 risques identifiés</div>
+  </div>
+  <div class="risks-wrap">
+    <div class="risks-grid">
+      <div class="risk-card rc-warn">
+        <div class="rk-head"><span class="rk-id">R01</span><span class="rk-title">Retard dans le développement</span></div>
+        <div class="rk-tags"><span class="rk-tag rk-cat">Planning</span><span class="rk-tag rk-warn">⚠️ Modéré</span></div>
+        <div class="rk-mit"><strong>Plan de mitigation :</strong> Définir des jalons hebdomadaires, utiliser GitHub Issues pour le suivi des tâches. Prévoir une marge de 1 semaine par phase.</div>
+        <div class="rk-resp">Responsable : <span>Esam Hafz Ismail</span></div>
+      </div>
+      <div class="risk-card rc-crit">
+        <div class="rk-head"><span class="rk-id">R02</span><span class="rk-title">Problème de géolocalisation / API carte</span></div>
+        <div class="rk-tags"><span class="rk-tag rk-cat">Technique</span><span class="rk-tag rk-crit">🔴 Critique</span></div>
+        <div class="rk-mit"><strong>Plan de mitigation :</strong> Utiliser Leaflet.js (open-source, stable). Tester la géolocalisation dès la phase M2. Prévoir affichage manuel par adresse en fallback.</div>
+        <div class="rk-resp">Responsable : <span>Adam Ameziane</span></div>
+      </div>
+      <div class="risk-card rc-warn">
+        <div class="rk-head"><span class="rk-id">R03</span><span class="rk-title">Faible participation des béta-testeurs</span></div>
+        <div class="rk-tags"><span class="rk-tag rk-cat">Qualité</span><span class="rk-tag rk-warn">⚠️ Modéré</span></div>
+        <div class="rk-mit"><strong>Plan de mitigation :</strong> Recruter 20+ testeurs parmi les étudiants EMSI. Lancer le formulaire Google Forms 2 semaines avant la deadline. Relances via Discord.</div>
+        <div class="rk-resp">Responsable : <span>Kareem El Wahabi</span></div>
+      </div>
+      <div class="risk-card rc-crit">
+        <div class="rk-head"><span class="rk-id">R04</span><span class="rk-title">Perte de données / problème Firebase</span></div>
+        <div class="rk-tags"><span class="rk-tag rk-cat">Technique</span><span class="rk-tag rk-crit">🔴 Critique</span></div>
+        <div class="rk-mit"><strong>Plan de mitigation :</strong> Activer les règles de sécurité Firebase. Effectuer des exports réguliers des données. Utiliser GitHub comme backup du code.</div>
+        <div class="rk-resp">Responsable : <span>Adam Ameziane</span></div>
+      </div>
+      <div class="risk-card rc-warn">
+        <div class="rk-head"><span class="rk-id">R05</span><span class="rk-title">Absence ou départ d'un membre</span></div>
+        <div class="rk-tags"><span class="rk-tag rk-cat">RH</span><span class="rk-tag rk-warn">⚠️ Modéré</span></div>
+        <div class="rk-mit"><strong>Plan de mitigation :</strong> Documenter toutes les tâches sur GitHub. Chaque membre forme un binôme de remplacement. Le chef de projet redistribue les tâches en cas d'absence.</div>
+        <div class="rk-resp">Responsable : <span>Esam Hafz Ismail</span></div>
+      </div>
+    </div>
+    <div class="matrix-wrap" style="margin-top:20px">
+      <div class="matrix-title">📊 Matrice Probabilité × Impact</div>
+      <table class="matrix-s">
+        <thead>
+          <tr>
+            <th></th><th>Impact Faible</th><th>Impact Modéré</th><th>Impact Fort</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="prob-label">Prob. Élevée</td>
+            <td class="cell-warn"></td>
+            <td class="cell-warn"><span class="wrisk">R01</span><span class="wrisk">R03</span></td>
+            <td class="cell-crit"><span class="crisk">R05</span></td>
+          </tr>
+          <tr>
+            <td class="prob-label">Prob. Moyenne</td>
+            <td></td>
+            <td class="cell-warn"><span class="wrisk">R02</span></td>
+            <td class="cell-crit"><span class="crisk">R04</span></td>
+          </tr>
+          <tr>
+            <td class="prob-label">Prob. Faible</td>
+            <td></td><td></td><td></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <footer>WasteMapper · WMP-2026 · 5 risques identifiés · Mars → Juin 2026</footer>
+</div>
+
+<!-- ===== COMMUNICATION ===== -->
+<div id="p-comm" class="page">
+  <div class="ph">
+    <div><div class="ph-title">📢 Plan de Communication</div><div class="ph-sub">WasteMapper WMP-2026 | 7 canaux de communication</div></div>
+    <div class="ph-badge">Discord · Meet · GitHub · Email</div>
+  </div>
+  <div class="comm-wrap">
+    <div class="comm-grid">
+      <div class="comm-card cc1">
+        <div class="cc-icon">🔄</div>
+        <div class="cc-title">Réunion Hebdomadaire d'équipe</div>
+        <span class="cc-freq freq-hebdo">Hebdomadaire</span>
+        <div class="cc-obj">Suivi avancement, identification des blocages, mise à jour du planning et des tâches GitHub.</div>
+        <div class="cc-tools"><span class="cc-tool">Discord</span><span class="cc-tool">Google Meet</span></div>
+        <div class="cc-resp">👤 <strong>Esam Hafz Ismail</strong> — Chaque semaine</div>
+      </div>
+      <div class="comm-card cc2">
+        <div class="cc-icon">🎯</div>
+        <div class="cc-title">Point avec l'Encadrant</div>
+        <span class="cc-freq freq-jalon">Mensuel / Jalons</span>
+        <div class="cc-obj">Validation des livrables et approbation des jalons M1 → M6 par Dr. Mariem BOURI.</div>
+        <div class="cc-tools"><span class="cc-tool">Présentiel</span><span class="cc-tool">E-mail</span></div>
+        <div class="cc-resp">👤 <strong>Esam Hafz Ismail</strong> — À chaque jalon</div>
+      </div>
+      <div class="comm-card cc3">
+        <div class="cc-icon">📄</div>
+        <div class="cc-title">Rapport d'Avancement</div>
+        <span class="cc-freq freq-bi">Bi-mensuel</span>
+        <div class="cc-obj">Synthèse écrite : avancement des tâches, indicateurs de qualité et risques actifs.</div>
+        <div class="cc-tools"><span class="cc-tool">Google Docs</span><span class="cc-tool">PDF</span></div>
+        <div class="cc-resp">👤 <strong>Marwane Amal</strong> — Mi-mars, mi-avril, mi-mai</div>
+      </div>
+      <div class="comm-card cc4">
+        <div class="cc-icon">📊</div>
+        <div class="cc-title">Tableau de bord GitHub</div>
+        <span class="cc-freq freq-cont">Continu</span>
+        <div class="cc-obj">Visibilité en temps réel sur les issues, milestones et progression du code.</div>
+        <div class="cc-tools"><span class="cc-tool">GitHub Issues</span><span class="cc-tool">Milestones</span></div>
+        <div class="cc-resp">👤 <strong>Adam Ameziane</strong> — En continu</div>
+      </div>
+      <div class="comm-card full" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;background:transparent;border:none;padding:0;">
+        <div class="comm-inner cc5" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;position:relative;overflow:hidden;">
+          <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent4),#dc2626);border-radius:12px 12px 0 0;"></div>
+          <div class="cc-icon">♻️</div>
+          <div class="cc-title">Tests Béta — Satisfaction</div>
+          <span class="cc-freq freq-ponct">Ponctuel — Mai 2026</span>
+          <div class="cc-obj">Retours utilisateurs — cible <strong style="color:var(--accent)">≥ 75%</strong> satisfaction sur l'ergonomie et la carte.</div>
+          <div class="cc-tools"><span class="cc-tool">Google Forms</span><span class="cc-tool">Rapport</span></div>
+          <div class="cc-resp">👤 <strong>Kareem El Wahabi</strong> — 25–29 mai 2026</div>
+        </div>
+        <div class="comm-inner cc6" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;position:relative;overflow:hidden;">
+          <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#7c6fff,#8b5cf6);border-radius:12px 12px 0 0;"></div>
+          <div class="cc-icon">🎓</div>
+          <div class="cc-title">Soutenance Finale</div>
+          <span class="cc-freq freq-ponct">Ponctuel — Juin 2026</span>
+          <div class="cc-obj">Présentation et démonstration live de WasteMapper devant l'encadrant et le jury.</div>
+          <div class="cc-tools"><span class="cc-tool">Slides</span><span class="cc-tool">Démo live</span><span class="cc-tool">URL Vercel</span></div>
+          <div class="cc-resp">👤 <strong>Équipe complète</strong> — 22–26 juin 2026</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>WasteMapper · WMP-2026 · Outils : Discord · GitHub · Google Meet · Google Forms · Vercel</footer>
+</div>
+
+<!-- ===== QUALITE ===== -->
+<div id="p-qualite" class="page">
+  <div class="ph">
+    <div><div class="ph-title">✅ Gestion de la Qualité</div><div class="ph-sub">WasteMapper WMP-2026 | Critères · KPIs · Processus</div></div>
+    <div class="ph-badge">Satisfaction cible ≥ 75%</div>
+  </div>
+  <div class="qual-wrap">
+    <div class="qual-grid">
+      <div class="q-card">
+        <div class="q-title">📊 Indicateurs de Qualité (KPIs)</div>
+        <div class="kpi-row"><span class="kpi-name">Satisfaction béta-testeurs</span><span class="kpi-target">≥ 75%</span></div>
+        <div class="kpi-row"><span class="kpi-name">Temps de chargement de la carte</span><span class="kpi-target">≤ 3s</span></div>
+        <div class="kpi-row"><span class="kpi-name">Taux de bugs critiques restants</span><span class="kpi-target">= 0</span></div>
+        <div class="kpi-row"><span class="kpi-name">Couverture des tests fonctionnels</span><span class="kpi-target">≥ 80%</span></div>
+        <div class="kpi-row"><span class="kpi-name">Disponibilité de la plateforme</span><span class="kpi-target">≥ 99%</span></div>
+        <div class="kpi-row"><span class="kpi-name">Précision géolocalisation</span><span class="kpi-target">≤ 50m</span></div>
+      </div>
+      <div class="q-card">
+        <div class="q-title">🏆 Scores qualité estimés</div>
+        <div class="score-grid">
+          <div class="score-item">
+            <div class="score-bar-wrap"><div class="score-label">UX / Interface</div><div class="score-bar"><div class="score-fill sf-green" style="width:85%"></div></div></div>
+            <div class="score-val">85%</div>
+          </div>
+          <div class="score-item">
+            <div class="score-bar-wrap"><div class="score-label">Performance</div><div class="score-bar"><div class="score-fill sf-blue" style="width:80%"></div></div></div>
+            <div class="score-val">80%</div>
+          </div>
+          <div class="score-item">
+            <div class="score-bar-wrap"><div class="score-label">Fiabilité</div><div class="score-bar"><div class="score-fill sf-green" style="width:90%"></div></div></div>
+            <div class="score-val">90%</div>
+          </div>
+          <div class="score-item">
+            <div class="score-bar-wrap"><div class="score-label">Sécurité</div><div class="score-bar"><div class="score-fill sf-yellow" style="width:78%"></div></div></div>
+            <div class="score-val">78%</div>
+          </div>
+        </div>
+      </div>
+      <div class="q-card">
+        <div class="q-title">🔄 Processus qualité</div>
+        <div class="process-list">
+          <div class="process-item"><div class="proc-num">1</div>Code review systématique via GitHub Pull Requests avant chaque merge</div>
+          <div class="process-item"><div class="proc-num">2</div>Tests fonctionnels réalisés par Kareem après chaque sprint</div>
+          <div class="process-item"><div class="proc-num">3</div>Tests de performance de la carte Leaflet.js sur mobile et desktop</div>
+          <div class="process-item"><div class="proc-num">4</div>Enquête de satisfaction béta avec Google Forms (cible ≥75%)</div>
+          <div class="process-item"><div class="proc-num">5</div>Validation finale par l'encadrant avant déploiement Vercel</div>
+        </div>
+      </div>
+      <div class="q-card">
+        <div class="q-title">📋 Critères d'acceptation</div>
+        <div class="kpi-row"><span class="kpi-name">✅ Carte interactive fonctionnelle</span><span class="kpi-target" style="color:var(--accent)">Obligatoire</span></div>
+        <div class="kpi-row"><span class="kpi-name">✅ Signalement avec photo géolocalisé</span><span class="kpi-target" style="color:var(--accent)">Obligatoire</span></div>
+        <div class="kpi-row"><span class="kpi-name">✅ Authentification Firebase</span><span class="kpi-target" style="color:var(--accent)">Obligatoire</span></div>
+        <div class="kpi-row"><span class="kpi-name">✅ Dashboard admin opérationnel</span><span class="kpi-target" style="color:var(--accent)">Obligatoire</span></div>
+        <div class="kpi-row"><span class="kpi-name">✅ Déployé sur Vercel</span><span class="kpi-target" style="color:var(--accent)">Obligatoire</span></div>
+        <div class="kpi-row"><span class="kpi-name">⭐ Mode responsive mobile</span><span class="kpi-target" style="color:var(--accent3)">Optionnel</span></div>
+      </div>
+    </div>
+  </div>
+  <footer>WasteMapper · WMP-2026 · Satisfaction cible ≥ 75% · Tests : Kareem El Wahabi</footer>
+</div>
+
+<!-- ===== AGILE vs CLASSIQUE ===== -->
+<div id="p-agile" class="page">
+  <div class="ph">
+    <div><div class="ph-title">⚖️ Analyse Classique vs Agile</div><div class="ph-sub">WasteMapper WMP-2026 | Comparaison des approches de gestion de projet</div></div>
+    <div class="ph-badge">Approche retenue : Hybride</div>
+  </div>
+  <div class="agile-wrap">
+    <div class="agile-hero">
+      <h2>Pourquoi comparer les deux approches ?</h2>
+      <p>Le choix d'une méthodologie de gestion de projet impacte directement l'organisation, la flexibilité et la livraison. Pour WasteMapper, nous avons analysé les deux approches afin de choisir la plus adaptée à notre contexte académique et technique.</p>
+    </div>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th class="th-crit" style="width:200px">Critère</th>
+          <th class="th-class">📐 Approche Classique (Cascade)</th>
+          <th class="th-agile">🔄 Approche Agile (Scrum/Kanban)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="td-crit">Organisation</td><td class="td-class">Phases séquentielles fixes (Init → Plan → Dev → Test → Clôture)</td><td class="td-agile">Sprints itératifs de 1–2 semaines, livraisons continues</td></tr>
+        <tr><td class="td-crit">Planification</td><td class="td-class">Planification complète dès le début, plan figé</td><td class="td-agile">Planification par sprint, ajustements fréquents (backlog)</td></tr>
+        <tr><td class="td-crit">Documentation</td><td class="td-class">Documentation exhaustive à chaque étape (Charte, WBS, Gantt…)</td><td class="td-agile">Documentation légère, focus sur le code fonctionnel</td></tr>
+        <tr><td class="td-crit">Gestion du changement</td><td class="td-class">Changements difficiles et coûteux une fois le plan validé</td><td class="td-agile">Changements bienvenus à tout moment du projet</td></tr>
+        <tr><td class="td-crit">Livraison</td><td class="td-class">Une livraison finale en fin de projet</td><td class="td-agile">Livraisons partielles fonctionnelles à chaque sprint</td></tr>
+        <tr><td class="td-crit">Communication</td><td class="td-class">Réunions formelles planifiées, rapports écrits</td><td class="td-agile">Daily stand-ups quotidiens, communication continue</td></tr>
+        <tr><td class="td-crit">Rôles</td><td class="td-class">Chef de projet, équipe fonctionnelle, client</td><td class="td-agile">Product Owner, Scrum Master, équipe auto-organisée</td></tr>
+        <tr><td class="td-crit">Adapté à</td><td class="td-class">Projets à périmètre fixe, exigences stables, contexte académique</td><td class="td-agile">Startups, projets innovants, exigences évolutives</td></tr>
+        <tr><td class="td-crit">Outils typiques</td><td class="td-class">Gantt, WBS, RACI, Charte</td><td class="td-agile">Kanban, Jira, Trello, GitHub Projects</td></tr>
+      </tbody>
+    </table>
+    <div class="verdict-grid">
+      <div class="verdict-card">
+        <div class="v-title" style="color:#a78bfa">📐 Approche Classique</div>
+        <div class="v-pros">
+          <div class="v-item"><span class="v-plus">+</span> Structure claire, convient au cahier des charges académique</div>
+          <div class="v-item"><span class="v-plus">+</span> Documentation complète = bonne évaluation professeur</div>
+          <div class="v-item"><span class="v-plus">+</span> Planification totale visible dès le départ (Gantt)</div>
+        </div>
+        <div class="v-cons">
+          <div class="v-item"><span class="v-minus">−</span> Peu flexible si les exigences changent</div>
+          <div class="v-item"><span class="v-minus">−</span> Détecte les problèmes tard (à la phase test)</div>
+        </div>
+      </div>
+      <div class="verdict-card chosen">
+        <div class="v-title" style="color:var(--accent)">🔄 Approche Agile <span style="font-size:12px;color:var(--muted)">(avec éléments classiques)</span></div>
+        <div class="v-pros">
+          <div class="v-item"><span class="v-plus">+</span> Flexibilité pour adapter la carte et les fonctionnalités</div>
+          <div class="v-item"><span class="v-plus">+</span> Livraisons partielles testables dès mi-projet</div>
+          <div class="v-item"><span class="v-plus">+</span> Communication constante dans notre équipe de 6</div>
+        </div>
+        <div class="v-cons">
+          <div class="v-item"><span class="v-minus">−</span> Documentation moins formelle (compensé par notre WBS/Gantt)</div>
+          <div class="v-item"><span class="v-minus">−</span> Nécessite une discipline d'équipe rigoureuse</div>
+        </div>
+        <div><span class="chosen-badge">✅ Approche retenue pour WasteMapper</span></div>
+      </div>
+    </div>
+    <div class="b-insight" style="margin-top:20px">
+      <span style="font-size:26px">🏆</span>
+      <span><strong style="color:var(--accent3)">Conclusion :</strong> Pour WasteMapper, nous adoptons une approche <strong style="color:var(--accent)">hybride</strong> — structure classique (Charte, WBS, Gantt, RACI) pour répondre aux exigences académiques, combinée à une exécution agile (sprints de 2 semaines, GitHub Issues, revues de code) pour maximiser la flexibilité technique.</span>
+    </div>
+  </div>
+  <footer>WasteMapper · WMP-2026 · Analyse comparative Classique vs Agile · EMSI 2025–2026</footer>
+</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const page = document.getElementById('p-' + id);
+  if (page) page.classList.add('active');
+  const btns = document.querySelectorAll('.nav-btn');
+  btns.forEach(b => { if (b.getAttribute('onclick').includes("'" + id + "'")) b.classList.add('active'); });
+}
+
+// GANTT DATA
+const ganttData = [
+  { task: '1.1.1 — Définir les objectifs', phase: 'M1', bars: [1,2], resp: 'Esam' },
+  { task: '1.1.2 — Rédiger la charte', phase: 'M1', bars: [1,2], resp: 'Marwane' },
+  { task: '1.1.3 — Identifier parties prenantes', phase: 'M1', bars: [2,2], resp: 'Esam' },
+  { task: '1.1.4 — Valider la charte 🏁', phase: 'M1', bars: [2,2], resp: 'Esam', jalon: true },
+  { task: '1.2.1 — Élaborer le WBS', phase: 'M2', bars: [3,3], resp: 'Esam' },
+  { task: '1.2.2 — Estimer ressources & coûts', phase: 'M2', bars: [3,4], resp: 'Marwane' },
+  { task: '1.2.3 — Créer le Gantt', phase: 'M2', bars: [3,4], resp: 'Esam' },
+  { task: '1.2.4 — Maquettes Figma 🏁', phase: 'M2', bars: [4,4], resp: 'Bahae', jalon: true },
+  { task: '1.3.1 — Frontend HTML/CSS/JS', phase: 'M3', bars: [5,9], resp: 'Esam, Mohamed' },
+  { task: '1.3.2 — Carte Leaflet.js', phase: 'M3', bars: [5,8], resp: 'Adam' },
+  { task: '1.3.3 — Backend Firebase', phase: 'M3', bars: [5,9], resp: 'Adam' },
+  { task: '1.3.4 — Auth utilisateur', phase: 'M3', bars: [6,8], resp: 'Adam' },
+  { task: '1.3.5 — Formulaire signalement', phase: 'M3', bars: [7,9], resp: 'Mohamed, Bahae' },
+  { task: '1.3.6 — Dashboard admin 🏁', phase: 'M3', bars: [9,10], resp: 'Esam, Adam', jalon: true },
+  { task: '1.4.1 — Intégration Front+Back', phase: 'M4', bars: [10,11], resp: 'Équipe' },
+  { task: '1.4.2 — Tests fonctionnels', phase: 'M4', bars: [11,12], resp: 'Kareem' },
+  { task: '1.4.3 — Tests performance', phase: 'M4', bars: [11,12], resp: 'Adam' },
+  { task: '1.4.4 — Corrections bugs', phase: 'M4', bars: [12,12], resp: 'Équipe' },
+  { task: '1.4.5 — Enquête béta ≥75% 🏁', phase: 'M4', bars: [12,12], resp: 'Kareem', jalon: true },
+  { task: '1.5.1 — Documentation finale', phase: 'M5', bars: [13,14], resp: 'Marwane' },
+  { task: '1.5.2 — Déploiement Vercel', phase: 'M5', bars: [13,14], resp: 'Adam' },
+  { task: '1.5.3 — Tests déploiement 🏁', phase: 'M5', bars: [14,14], resp: 'Kareem', jalon: true },
+  { task: '1.5.4 — Rapport final', phase: 'M5', bars: [14,15], resp: 'Marwane, Esam' },
+  { task: '1.5.5 — Soutenance orale 🏁', phase: 'M5', bars: [16,16], resp: 'Équipe', jalon: true },
+];
+
+const phaseColors = { M1: 'bar-m1', M2: 'bar-m2', M3: 'bar-m3', M4: 'bar-m4', M5: 'bar-m5' };
+const phaseLabels = { M1: 'Initialisation', M2: 'Planification', M3: 'Réalisation', M4: 'Tests', M5: 'Clôture' };
+
+function buildGantt() {
+  const tbody = document.getElementById('gantt-body');
+  let currentPhase = '';
+  ganttData.forEach(row => {
+    if (row.phase !== currentPhase) {
+      currentPhase = row.phase;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td colspan="18" style="background:var(--surface);color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:5px 10px;border:1px solid var(--border);">${row.phase} — ${phaseLabels[row.phase]}</td>`;
+      tbody.appendChild(tr);
+    }
+    const tr = document.createElement('tr');
+    let cells = `<td class="gt-task">${row.task}<div class="gt-phase">${phaseLabels[row.phase]}</div></td>`;
+    for (let i = 1; i <= 16; i++) {
+      if (i >= row.bars[0] && i <= row.bars[1]) {
+        cells += `<td class="gt-cell"><div class="gt-bar ${phaseColors[row.phase]}"></div></td>`;
+      } else if (row.jalon && i === row.bars[1]) {
+        cells += `<td class="jalon-cell">⬟</td>`;
+      } else {
+        cells += `<td></td>`;
+      }
+    }
+    cells += `<td style="font-size:11px;color:var(--muted);white-space:nowrap;">${row.resp}</td>`;
+    tr.innerHTML = cells;
+    tbody.appendChild(tr);
+  });
+}
+
+// RACI DATA
+const raciData = [
+  { section: true, name: 'M1 — INITIALISATION' },
+  { name: 'Définir les objectifs', r: [0], a: [0], c: [1,2,3,4,5], i: [] },
+  { name: 'Rédiger la charte de projet', r: [5], a: [0], c: [1,2], i: [3,4] },
+  { name: 'Identifier les parties prenantes', r: [0], a: [0], c: [5], i: [1,2,3,4] },
+  { section: true, name: 'M2 — PLANIFICATION' },
+  { name: 'Élaborer le WBS', r: [0], a: [0], c: [1,2,3,4,5], i: [] },
+  { name: 'Estimer ressources & coûts', r: [5], a: [0], c: [1], i: [2,3,4] },
+  { name: 'Créer le Gantt', r: [0], a: [0], c: [5], i: [1,2,3,4] },
+  { name: 'Maquettes Figma', r: [3], a: [0], c: [2], i: [1,4,5] },
+  { section: true, name: 'M3 — RÉALISATION' },
+  { name: 'Frontend HTML/CSS/JS', r: [2], a: [0], c: [3], i: [1,4,5] },
+  { name: 'Carte interactive Leaflet.js', r: [1], a: [0], c: [2], i: [3,4,5] },
+  { name: 'Backend & Firebase', r: [1], a: [0], c: [2], i: [3,4,5] },
+  { name: 'Formulaire de signalement', r: [2,3], a: [0], c: [1], i: [4,5] },
+  { name: 'Dashboard admin', r: [0,1], a: [0], c: [2], i: [3,4,5] },
+  { section: true, name: 'M4 — TESTS & CONTRÔLE' },
+  { name: 'Tests fonctionnels', r: [4], a: [0], c: [1,2], i: [3,5] },
+  { name: 'Tests performance & sécurité', r: [1], a: [4], c: [0], i: [2,3,5] },
+  { name: 'Corrections des bugs', r: [1,2], a: [0], c: [4], i: [3,5] },
+  { name: 'Enquête béta (Google Forms)', r: [4], a: [0], c: [5], i: [1,2,3] },
+  { section: true, name: 'M5 & M6 — CLÔTURE' },
+  { name: 'Documentation technique', r: [5], a: [0], c: [1,2], i: [3,4] },
+  { name: 'Déploiement Vercel', r: [1], a: [0], c: [4], i: [2,3,5] },
+  { name: 'Rapport final', r: [5,0], a: [0], c: [1,2,3,4], i: [] },
+  { name: 'Soutenance orale', r: [0,1,2,3,4,5], a: [0], c: [], i: [] },
+];
+
+function buildRaci() {
+  const tbody = document.getElementById('raci-body');
+  raciData.forEach(row => {
+    if (row.section) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td colspan="7" class="raci-section">${row.name}</td>`;
+      tbody.appendChild(tr);
+      return;
+    }
+    const tr = document.createElement('tr');
+    let cells = `<td class="td-act">${row.name}</td>`;
+    for (let i = 0; i < 6; i++) {
+      let pills = '';
+      if (row.r && row.r.includes(i)) pills += `<span class="pill pill-R">R</span> `;
+      if (row.a && row.a.includes(i) && !row.r.includes(i)) pills += `<span class="pill pill-A">A</span>`;
+      if (row.a && row.a.includes(i) && row.r.includes(i)) pills += `<span class="pill pill-A">A</span>`;
+      if (!pills && row.c && row.c.includes(i)) pills = `<span class="pill pill-C">C</span>`;
+      if (!pills && row.i && row.i.includes(i)) pills = `<span class="pill pill-I">I</span>`;
+      cells += `<td>${pills || ''}</td>`;
+    }
+    tr.innerHTML = cells;
+    tbody.appendChild(tr);
+  });
+}
+
+buildGantt();
+buildRaci();
+</script>
+</body>
+</html>
